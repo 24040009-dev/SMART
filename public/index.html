@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Denuncia Ciudadana Anónima | S.M.A.R.T.</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+
+<header class="header">
+    <div class="logo">
+        <img src="logo.png" alt="Logo Municipal">
+    </div>
+    <div class="titulo">
+        Gobierno Municipal de Parras | <span>Denuncia Ciudadana Anónima</span>
+    </div>
+</header>
+
+<div class="contenedor">
+    <aside class="faq">
+        <h3>Preguntas Frecuentes</h3>
+        <ul>
+            <li>¿Qué procede en proceso anónimo?</li>
+            <li>¿Cómo llenar el formulario de queja?</li>
+            <li>¿Cuáles quejas son atendidas?</li>
+            <li>¿Qué información debo proporcionar?</li>
+            <li>¿Qué ocurre después de enviar?</li>
+            <li>¿Cómo consultar mi folio de denuncia?</li>
+        </ul>
+    </aside>
+
+    <main class="formulario">
+        <h2>FORMULARIO DE QUEJA O DENUNCIA ANÓNIMA</h2>
+        <p class="subtexto">Prototipo académico local. No incluya datos personales.</p>
+
+        <form id="form-denuncia">
+            <label for="categoria">Tipo de Incidencia:</label>
+            <select id="categoria" name="categoria" required>
+                <option value="Servicios Públicos">Servicios Públicos (Agua, Baches, Basura)</option>
+                <option value="Alumbrado">Alumbrado Público</option>
+                <option value="Seguridad">Seguridad</option>
+                <option value="Corrupción">Corrupción</option>
+                <option value="Otros">Otros</option>
+            </select>
+
+            <label for="ubicacion">Ubicación del Incidente:</label>
+            <input type="text" id="ubicacion" name="ubicacion" placeholder="Calle, Colonia, Referencias en Parras o selecciona en el mapa" required>
+
+            <button type="button" id="btn-toggle-mapa" style="margin-top:8px; padding:10px; font-size:14px; background:#0d3b66;">
+                Seleccionar ubicación en el mapa
+            </button>
+
+            <div id="contenedor-mapa" style="display:none; margin-top:10px;">
+                <div id="mapa-incidente" style="height:280px; width:100%; border-radius:5px; border:1px solid #ccc;"></div>
+                <small id="coordenadas-texto" style="display:block; margin-top:6px; color:#555;">
+                    Haz clic en el mapa para colocar el marcador.
+                </small>
+            </div>
+
+            <label for="descripcion">Descripción Detallada:</label>
+            <textarea id="descripcion" name="descripcion" rows="5" placeholder="Describe brevemente la falla o situación..." required></textarea>
+
+            <label for="fecha">Fecha Aproximada:</label>
+            <input type="date" id="fecha" name="fecha" required>
+
+            <label for="foto">Evidencia fotográfica (opcional, máximo 1 MB)</label><input id="foto" type="file" accept="image/jpeg,image/png,image/webp"><label for="captcha-input">Captcha de Seguridad:</label>
+            <div class="captcha">
+                <span id="captcha-codigo" class="imagen-captcha"></span>
+                <input type="text" id="captcha-input" placeholder="Ingrese los 5 caracteres" required>
+            </div>
+
+            <button type="submit" id="btn-enviar">ENVIAR DENUNCIA ANÓNIMA</button>
+        </form>
+
+        <div id="mensaje-estado" style="display:none; margin-top:20px; padding:15px; border-radius:5px;"></div>
+    <hr><h2>Consultar reporte</h2><input id="folio-consulta" placeholder="SMART-..."><button id="consultar" type="button">Consultar folio</button><p id="resultado-consulta" role="status"></p></main>
+</div>
+
+<footer>
+    S.M.A.R.T. | Prototipo académico UTP · No es un canal oficial de emergencias
+</footer>
+
+</body>
+</html>
