@@ -1,12 +1,68 @@
-# SMART local
-Instala Python 3.10+ y ejecuta `python servidor.py` (Windows: doble clic en iniciar.bat o `py -3 servidor.py`; macOS: `python3 servidor.py`). Abre http://localhost:8000. No requiere pip, XAMPP ni MySQL. SQLite crea smart.sqlite3 automáticamente. La base queda fuera de public. Para inspeccionarla usa DB Browser for SQLite o `python revisar.py`. El mapa Leaflet y la consulta de calle requieren internet. El captcha es solo una demostración del lado cliente, no una protección de producción.
+# S.M.A.R.T. — Sistema de Gestión de Reportes y Denuncia Ciudadana
 
-## Correo real
-Por defecto se guarda la plantilla HTML en la tabla notificaciones y se indica explícitamente que el envío es simulado. Para correo real, configura variables de entorno antes de iniciar. PowerShell: `$env:SMTP_USER='tu cuenta Gmail'`, `$env:SMTP_PASSWORD='contraseña de aplicación'`, `$env:SMTP_TO='correo del equipo'` (cada comando por separado). Opcional SMTP_HOST para otro proveedor SSL puerto 465. No publiques credenciales. Si falla SMTP, el reporte permanece guardado. No se garantiza entrega ni plazo de cinco segundos.
+Aplicación web desarrollada para registrar y consultar reportes ciudadanos sobre servicios públicos e infraestructura urbana en Parras de la Fuente, Coahuila.
 
-## Cronograma y evidencias
-21–24 nov: esquema SQLite y API de inserción. 25–29 nov: plantilla y disparador posterior a inserción; falta validar recepción real. 26 nov–1 dic: mapa y marcador arrastrable, coordenadas y geocodificación. 2–5 dic: integración de módulos. 6–7 dic: probar navegador PC y móvil, campos vacíos, mapa, folio, reinicio y correo real. 8 dic: capturar pantalla de formulario, tabla SQLite, correo recibido y consulta; anexar al documento original. No se incluyen evidencias inventadas. El estado inicial es Pendiente; para cambiarlo en una demostración local usa SQLite directamente. No hay panel administrativo ni autenticación avanzada. No usar para denuncias reales sin revisión de seguridad, privacidad y autorización municipal. La foto opcional se guarda en la BD como data URL; no se envía por correo. El servidor escucha solo en loopback.
+## Funcionalidades
 
+- Registro anónimo de incidencias con folio único.
+- Mapa interactivo con Leaflet y OpenStreetMap para seleccionar la ubicación y capturar coordenadas.
+- Evidencia fotográfica opcional.
+- Almacenamiento persistente de reportes en SQLite.
+- Asignación automática del departamento responsable.
+- Notificación por correo electrónico mediante EmailJS después de guardar el reporte.
+- Consulta de reportes por folio y diseño responsivo.
 
-## Actualización EmailJS
-Ejecuta python3 servidor.py (Mac) o py -3 servidor.py (Windows). Introduce las claves nuevas cuando se soliciten; no se muestran ni se guardan. Configura Server-side en EmailJS y fija To Email a reporteparras@gmail.com. El servidor guarda primero el reporte y luego solicita el correo. Si falla, conserva el folio y muestra el estado. Enter sin clave activa simulación. No se ha probado la entrega real.
+## Tecnologías
+
+HTML, CSS, JavaScript, Python 3, SQLite, Leaflet, OpenStreetMap y EmailJS.
+
+## Ejecución local
+
+1. Descargar el repositorio y abrir la carpeta del proyecto en Visual Studio Code.
+2. Ejecutar en la terminal:
+
+   ```bash
+   python3 servidor.py
+   ```
+
+   En Windows también se puede utilizar `py -3 servidor.py` o `iniciar.bat`.
+3. Introducir la Public Key y la Private Key de EmailJS cuando el servidor las solicite.
+4. Abrir http://localhost:8000 en el navegador.
+
+La base de datos `smart.sqlite3` se crea automáticamente. No se requieren librerías adicionales de Python. El mapa y el envío de correo requieren conexión a internet.
+
+## Configuración de EmailJS
+
+El servicio debe estar vinculado a Gmail, con una plantilla activa y la opción **Server-side** habilitada en Account → Security. Los identificadores del servicio y de la plantilla deben coincidir con los configurados en `servidor.py`.
+
+El correo destinatario es `reporteparras@gmail.com`. Las claves se introducen al iniciar el servidor o mediante las variables de entorno `EMAILJS_PUBLIC_KEY` y `EMAILJS_PRIVATE_KEY`. No deben publicarse en el repositorio.
+
+Si se inicia sin claves, las notificaciones se registran en modo local sin enviar correos reales.
+
+## Estructura del proyecto
+
+```text
+SMART/
+├── public/
+│   ├── index.html
+│   ├── styles.css
+│   ├── app.js
+│   └── logo.png
+├── servidor.py
+├── revisar.py
+├── iniciar.bat
+├── .gitignore
+└── README.md
+```
+
+Para consultar los registros locales desde la terminal, ejecutar `python3 revisar.py`. La base de datos generada no debe subirse a GitHub.
+
+## Equipo de desarrollo
+
+- Juan Armando
+- Ángel Humberto
+- Jesús Ángel
+
+Universidad Tecnológica de Parras — Formulación de Proyectos de Tecnología.
+
+Proyecto académico. No constituye un canal oficial de denuncias o emergencias.
