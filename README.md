@@ -55,7 +55,59 @@ SMART/
 └── README.md
 ```
 
-Para consultar los registros locales desde la terminal, ejecutar `python3 revisar.py`. La base de datos generada no debe subirse a GitHub.
+## Visualización de la base de datos SQLite
+
+### Opción 1: Visual Studio Code
+
+1. Abrir Extensiones (`Command + Shift + X` en Mac o `Ctrl + Shift + X` en Windows).
+2. Instalar [SQLite Viewer](https://marketplace.visualstudio.com/items?itemName=qwtel.sqlite-viewer) (`qwtel.sqlite-viewer`).
+3. Localizar `smart.sqlite3` en el explorador del proyecto.
+4. Hacer clic derecho y seleccionar **Open With... → SQLite Viewer**.
+5. Seleccionar la tabla que se desea consultar.
+
+### Opción 2: Terminal
+
+Abrir una nueva terminal en la carpeta del proyecto, sin detener el servidor. Ejecutar:
+
+```bash
+sqlite3 -readonly smart.sqlite3
+```
+
+Cuando aparezca `sqlite>`, ejecutar los siguientes comandos:
+
+```sql
+.tables
+.headers on
+.mode box
+```
+
+Consultar los reportes:
+
+```sql
+SELECT folio, categoria, correo FROM denuncias;
+```
+
+Consultar todos los campos de los reportes y las notificaciones:
+
+```sql
+SELECT * FROM denuncias;
+SELECT * FROM notificaciones;
+```
+
+Salir de SQLite:
+
+```sql
+.quit
+```
+
+Si `.mode box` no está disponible, utilizar `.mode column`. Si no se dispone del comando `sqlite3`, se puede usar `python3 revisar.py`.
+
+| Tabla | Descripción |
+|---|---|
+| `denuncias` | Reportes, folios, ubicaciones, coordenadas y estados. |
+| `notificaciones` | Registro de las notificaciones generadas. |
+
+No editar `smart.sqlite3` como texto ni subirlo a GitHub si contiene información privada.
 
 ## Equipo de desarrollo
 
