@@ -1,4 +1,7 @@
-import os, json, sqlite3, secrets, smtplib, ssl, re, time
+import os, json, sqlite3, secrets, re, time
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+from getpass import getpass
 from pathlib import Path
 from datetime import date
 from email.message import EmailMessage
@@ -18,12 +21,19 @@ def notificar(folio, d):
     cuerpo='<h2>Nuevo reporte S.M.A.R.T.</h2>'+''.join(f'<p><b>{escape(k)}:</b> {escape(str(v))}</p>' for k,v in d.items() if k!='evidencia')+f'<p><a href="{enlace}">Ver ubicación</a></p>'
     with conectar() as c: c.execute('INSERT INTO notificaciones VALUES (?,?,?)',(folio,asunto,cuerpo))
     estado='Simulado localmente'
-    if os.getenv('SMTP_USER') and os.getenv('SMTP_PASSWORD') and os.getenv('SMTP_TO'):
+    if os.getenv('EMAILJS_PUBLIC_KEY') and os.getenv('EMAILJS_PRIVATE_KEY'):
         try:
-            m=EmailMessage(); m['Subject']=asunto; m['From']=os.environ['SMTP_USER']; m['To']=os.environ['SMTP_TO']; m.set_content('Nuevo reporte '+folio+' '+enlace); m.add_alternative(cuerpo,subtype='html')
-            with smtplib.SMTP_SSL(os.getenv('SMTP_HOST','smtp.gmail.com'),465,timeout=4,context=ssl.create_default_context()) as s: s.login(os.environ['SMTP_USER'],os.environ['SMTP_PASSWORD']); s.send_message(m)
+            params={k:d[k] for k in ('categoria','departamento','ubicacion','descripcion','fecha','latitud','longitud')}
+            params.update(folio=folio, estatus='Pendiente', correo_destino='reporteparras@gmail.com', mapa_url=f'https://www.google.com/maps?q={d["latitud"]},{d["longitud"]}')
+            payload={'service_id':'service_xu2pglu','template_id':'template_2jbkucu','user_id':os.environ['EMAILJS_PUBLIC_KEY'],'accessToken':os.environ['EMAILJS_PRIVATE_KEY'],'template_params':params}
+            req=Request('https://api.emailjs.com/api/v1.0/email/send',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json'},method='POST')
+            with urlopen(req,timeout=4) as response:
+                if response.status != 200: raise RuntimeError('Respuesta inesperada')
             estado='Enviado'
-        except Exception: estado='Error SMTP; reporte guardado'
+        except HTTPError as e:
+            estado=f'Error EmailJS HTTP {e.code}; reporte guardado'
+        except Exception:
+            estado='Error EmailJS; reporte guardado (entrega no confirmada)'
     with conectar() as c: c.execute('UPDATE denuncias SET correo=? WHERE folio=?',(estado,folio))
     return estado
 class Handler(SimpleHTTPRequestHandler):
@@ -54,4 +64,9 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception: estado='Pendiente; error de notificación'
         self.json({'ok':True,'folio':folio,'departamento':AREAS[cat],'correo':estado},201)
 if __name__=='__main__':
+    if not os.getenv('EMAILJS_PUBLIC_KEY') and not os.getenv('EMAILJS_PRIVATE_KEY'):
+        print('EmailJS: pega tus claves nuevas. Enter sin clave para modo local.')
+        os.environ['EMAILJS_PUBLIC_KEY']=getpass('Public Key: ').strip()
+        if os.environ['EMAILJS_PUBLIC_KEY']:
+            os.environ['EMAILJS_PRIVATE_KEY']=getpass('Private Key: ').strip()
     print('SMART: http://localhost:8000',flush=True); ThreadingHTTPServer(('127.0.0.1',8000),Handler).serve_forever()
