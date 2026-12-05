@@ -6,3 +6,7 @@ Por defecto se guarda la plantilla HTML en la tabla notificaciones y se indica e
 
 ## Cronograma y evidencias
 21–24 nov: esquema SQLite y API de inserción. 25–29 nov: plantilla y disparador posterior a inserción; falta validar recepción real. 26 nov–1 dic: mapa y marcador arrastrable, coordenadas y geocodificación. 2–5 dic: integración de módulos. 6–7 dic: probar navegador PC y móvil, campos vacíos, mapa, folio, reinicio y correo real. 8 dic: capturar pantalla de formulario, tabla SQLite, correo recibido y consulta; anexar al documento original. No se incluyen evidencias inventadas. El estado inicial es Pendiente; para cambiarlo en una demostración local usa SQLite directamente. No hay panel administrativo ni autenticación avanzada. No usar para denuncias reales sin revisión de seguridad, privacidad y autorización municipal. La foto opcional se guarda en la BD como data URL; no se envía por correo. El servidor escucha solo en loopback.
+
+
+## Actualización EmailJS
+Ejecuta python3 servidor.py (Mac) o py -3 servidor.py (Windows). Introduce las claves nuevas cuando se soliciten; no se muestran ni se guardan. Configura Server-side en EmailJS y fija To Email a reporteparras@gmail.com. El servidor guarda primero el reporte y luego solicita el correo. Si falla, conserva el folio y muestra el estado. Enter sin clave activa simulación. No se ha probado la entrega real.
