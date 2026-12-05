@@ -25,13 +25,15 @@ def notificar(folio, d):
         try:
             params={k:d[k] for k in ('categoria','departamento','ubicacion','descripcion','fecha','latitud','longitud')}
             params.update(folio=folio, estatus='Pendiente', correo_destino='reporteparras@gmail.com', mapa_url=f'https://www.google.com/maps?q={d["latitud"]},{d["longitud"]}')
-            payload={'service_id':'service_xu2pglu','template_id':'template_2jbkucu','user_id':os.environ['EMAILJS_PUBLIC_KEY'],'accessToken':os.environ['EMAILJS_PRIVATE_KEY'],'template_params':params}
+            payload={'service_id':'service_xu2pglu','template_id':'template_p8jxhn7','user_id':os.environ['EMAILJS_PUBLIC_KEY'],'accessToken':os.environ['EMAILJS_PRIVATE_KEY'],'template_params':params}
             req=Request('https://api.emailjs.com/api/v1.0/email/send',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json'},method='POST')
             with urlopen(req,timeout=4) as response:
                 if response.status != 200: raise RuntimeError('Respuesta inesperada')
             estado='Enviado'
         except HTTPError as e:
-            estado=f'Error EmailJS HTTP {e.code}; reporte guardado'
+            detalle = e.read().decode("utf-8", errors="replace")
+            print("ERROR EMAILJS:", e.code, detalle)
+            estado = f"Error EmailJS HTTP {e.code}; reporte guardado"
         except Exception:
             estado='Error EmailJS; reporte guardado (entrega no confirmada)'
     with conectar() as c: c.execute('UPDATE denuncias SET correo=? WHERE folio=?',(estado,folio))
